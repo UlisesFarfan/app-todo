@@ -12,7 +12,7 @@ export const hora = (d: Date) => `${dos(d.getHours())}:${dos(d.getMinutes())}`;
 
 function empiezaEl(h: Horario, dia: Date) {
   const primero = new Date(h.start);
-  if (fecha(dia) < fecha(primero)) return false;
+  if (fecha(dia) < fecha(primero) || h.skip?.includes(fecha(dia))) return false;
   if (h.repeat === "daily") return true;
   if (h.repeat === "weekly") return h.days?.includes(dia.getDay()) ?? false;
   // el 31 se saltea los meses cortos, igual que en Google Calendar

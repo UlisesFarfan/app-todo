@@ -50,6 +50,11 @@ describe("repeticiones", () => {
     ]);
   });
 
+  it("un día salteado no aparece, aunque sea el primero, y los demás siguen", () => {
+    const h = turno("2026-12-14", "08:00", "17:00", { repeat: "daily", skip: ["2026-12-14", "2026-12-16"] });
+    expect(diasCon(h, 13, 18)).toEqual([15, 17, 18]);
+  });
+
   it("por mes, el 31 se saltea los meses cortos", () => {
     const h = turno("2026-12-31", "08:00", "17:00", { repeat: "monthly" });
     const cae = (mes: number, d: number) => turnosDelDia([h], new Date(2027, mes, d)).length;

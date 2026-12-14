@@ -24,6 +24,7 @@ const DIAS: [number, Texto][] = [
   [0, "domingo"],
 ];
 
+// dia: el que se tocó; en un horario que se repite, el de esa repetición
 type Abierto = { dia: string; horario?: Horario };
 
 // La semana de trabajo con sus horarios, y el enlace para verla en Google Calendar.
@@ -100,7 +101,7 @@ export default function Calendario() {
                   <ul className="flex flex-col gap-2 p-2 empty:hidden">
                     {turnosDelDia(datos.events, dia).map(({ horario: h, start, end }) => (
                       <li key={h._id + start}>
-                        <button className="ficha w-full p-2.5 text-left" onClick={() => setAbierto({ dia: fecha(new Date(h.start)), horario: h })}>
+                        <button className="ficha w-full p-2.5 text-left" onClick={() => setAbierto({ dia: fecha(new Date(start)), horario: h })}>
                           <span className="block text-sm text-gris tabular-nums">
                             {tr("{0} a {1}", hora(new Date(start)), hora(new Date(end)))}
                           </span>
@@ -221,7 +222,11 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
-  const [repite, setRepite] = useState<Repite>(horario?.repeat ?? "");
+  const [todas, setTodas] = useState(false);
+  // editando una sola repetición: las demás no se tocan
+  const soloEste = !!horario?.repeat && !todas;
+  const [repiteTodas, setRepite] = useState<Repite>(horario?.repeat ?? "");
+  const repite = soloEste ? "" : repiteTodas;
   const [borrando, setBorrando] = useState(false);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
@@ -247,6 +252,7 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
     const empieza = repite === "weekly" ? primerDia(campo("dia"), dias) : campo("dia");
     mandar(horario ? "PATCH" : "POST", "/api/event", {
       _id: horario?._id,
+      date: soloEste ? dia : undefined,
       title: campo("titulo"),
       ...armarHorario(empieza, campo("desde"), campo("hasta")),
       repeat: repite,
@@ -255,7 +261,7 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
     });
   }
 
-  const borrar = () => mandar("DELETE", `/api/event/${horario!._id}`);
+  const borrar = () => mandar("DELETE", `/api/event/${horario!._id}${soloEste ? `?date=${dia}` : ""}`);
 
   const input = "mt-1 w-full min-w-0 rounded-md border border-borde bg-papel px-3 py-2";
   return (
@@ -270,13 +276,36 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
           {tr(horario ? "Editar horario" : "Horario nuevo")}
         </h2>
         <form onSubmit={guardar} className="mt-4 grid grid-cols-2 gap-3">
+          {horario?.repeat && (
+            <fieldset className="col-span-2">
+              <legend>{tr("Aplicar a")}</legend>
+              <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                <label className="flex items-center gap-2 py-1">
+                  <input type="radio" name="alcance" checked={!todas} onChange={() => setTodas(false)} className="size-4 accent-accion" />
+                  {tr("Solo este día")}
+                </label>
+                <label className="flex items-center gap-2 py-1">
+                  <input type="radio" name="alcance" checked={todas} onChange={() => setTodas(true)} className="size-4 accent-accion" />
+                  {tr("Todas las repeticiones")}
+                </label>
+              </div>
+            </fieldset>
+          )}
           <label className="col-span-2">
             {tr("Título")}
             <input name="titulo" required maxLength={200} defaultValue={horario?.title} autoFocus className={input} />
           </label>
           <label className="col-span-2">
             {tr(repite ? "Empieza el" : "Día")}
-            <input name="dia" type="date" required defaultValue={dia} className={input} />
+            <input
+              // con key cambia entre el día tocado y el primero de la serie
+              key={String(todas)}
+              name="dia"
+              type="date"
+              required
+              defaultValue={todas && horario ? fecha(new Date(horario.start)) : dia}
+              className={input}
+            />
           </label>
           <label>
             {tr("Desde")}
@@ -287,16 +316,18 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
             <input name="hasta" type="time" required defaultValue={horario ? hora(new Date(horario.end)) : "17:00"} className={input} />
           </label>
           <p className="col-span-2 text-sm text-gris">{tr("Si termina antes de la hora de inicio, se toma como del día siguiente.")}</p>
-          <label className="col-span-2">
-            {tr("Se repite")}
-            <select value={repite} onChange={(e) => setRepite(e.target.value as Repite)} className={input}>
-              {REPITE.map(([valor, texto]) => (
-                <option key={valor} value={valor}>
-                  {tr(texto)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!soloEste && (
+            <label className="col-span-2">
+              {tr("Se repite")}
+              <select value={repite} onChange={(e) => setRepite(e.target.value as Repite)} className={input}>
+                {REPITE.map(([valor, texto]) => (
+                  <option key={valor} value={valor}>
+                    {tr(texto)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {repite === "weekly" && (
             <fieldset className="col-span-2">
               <legend>{tr("Qué días")}</legend>
@@ -320,7 +351,7 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
               </div>
             </fieldset>
           )}
-          {horario?.repeat && <p className="col-span-2 text-sm text-gris">{tr("Los cambios valen para todas las repeticiones, también las pasadas.")}</p>}
+          {todas && <p className="col-span-2 text-sm text-gris">{tr("Los cambios valen para todas las repeticiones, también las pasadas.")}</p>}
           {error && (
             <p role="alert" className="col-span-2 font-bold text-rojo">
               {error}
@@ -332,7 +363,7 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
                 type="button"
                 className="boton-secundario mr-auto text-rojo"
                 disabled={guardando}
-                onClick={() => (horario.repeat ? setBorrando(true) : borrar())}
+                onClick={() => (todas ? setBorrando(true) : borrar())}
               >
                 {tr("Borrar")}
               </button>

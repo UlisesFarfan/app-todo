@@ -125,6 +125,9 @@ const PT = {
   viernes: "sexta-feira",
   sábado: "sábado",
   domingo: "domingo",
+  "Aplicar a": "Aplicar a",
+  "Solo este día": "Só este dia",
+  "Todas las repeticiones": "Todas as repetições",
   "Los cambios valen para todas las repeticiones, también las pasadas.":
     "As alterações valem para todas as repetições, inclusive as passadas.",
   "¿Borrar «{0}»?": "Excluir “{0}”?",
@@ -158,6 +161,8 @@ const PT = {
   "Elegí qué días de la semana se repite.": "Escolha em quais dias da semana se repete.",
   "El horario tiene que empezar en uno de los días en que se repite.": "O horário precisa começar em um dos dias em que se repete.",
   "No reconocimos tu zona horaria.": "Não reconhecemos seu fuso horário.",
+  "Ese día no es válido.": "Esse dia não é válido.",
+  "Ese horario ya no se repite. Recargá la página.": "Esse horário não se repete mais. Recarregue a página.",
   "No encontramos ese horario. Recargá la página.": "Não encontramos esse horário. Recarregue a página.",
 };
 
