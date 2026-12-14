@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { tr } from "../idioma";
 
 type Props = {
   abierto: boolean;
@@ -31,7 +32,7 @@ export default function Confirmar({ abierto, titulo, texto, accion, onConfirmar,
       <p className="mt-2 text-gris">{texto}</p>
       <div className="mt-6 flex justify-end gap-3">
         <button className="boton-secundario" onClick={onCerrar} autoFocus>
-          Cancelar
+          {tr("Cancelar")}
         </button>
         <button
           className="boton-peligro"

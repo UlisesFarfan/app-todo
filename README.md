@@ -22,6 +22,12 @@ Vercel en "Orígenes autorizados de JavaScript". La API usa el mismo client ID (
 suscripción (iCal) para verla en Google Calendar: es solo de ida, y Google lo vuelve a leer cada
 varias horas. Con la API en `localhost` Google no llega al enlace.
 
+## Idiomas
+
+Español y portugués de Brasil (`src/idioma.ts`). Los textos se escriben en español con
+`tr("…")` y ese texto es la clave de la traducción: si falta una, no compila. Los mensajes de
+error de la API también se traducen ahí; al cambiar uno en `api-todo`, cambiarlo acá.
+
 ## Tests y build
 
 ```sh

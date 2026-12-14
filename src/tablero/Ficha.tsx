@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Nota } from "../api";
+import { tr } from "../idioma";
 import { Lapiz, Tacho } from "../ui/iconos";
 
 type Props = {
@@ -48,17 +49,17 @@ export function Ficha({ nota, columnaId, nueva, onGuardar, onBorrar }: Props) {
       style={style}
       {...attributes}
       {...listeners}
-      aria-label={`Ficha: ${nota.task || "vacía"}`}
+      aria-label={tr("Ficha: {0}", nota.task || tr("vacía"))}
       onClick={() => setEditando(true)}
       className={`ficha sin-seleccion group relative flex cursor-grab flex-col gap-1.5 p-2.5 pt-1.5 active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
     >
       <span className="iman mx-auto" />
-      <p className="pr-1 break-words [@media(hover:none)]:pr-7 whitespace-pre-wrap">{nota.task || <span className="text-gris italic">Ficha vacía</span>}</p>
+      <p className="pr-1 break-words [@media(hover:none)]:pr-7 whitespace-pre-wrap">{nota.task || <span className="text-gris italic">{tr("Ficha vacía")}</span>}</p>
       <div className="absolute top-0.5 right-0.5 flex rounded-md bg-papel opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
         <button
           // en pantallas táctiles se edita tocando la ficha
           className="boton-icono size-8 [@media(hover:none)]:hidden"
-          aria-label="Editar ficha"
+          aria-label={tr("Editar ficha")}
           onKeyDown={sinArrastre}
           onClick={(e) => {
             e.stopPropagation();
@@ -69,7 +70,7 @@ export function Ficha({ nota, columnaId, nueva, onGuardar, onBorrar }: Props) {
         </button>
         <button
           className="boton-icono size-8 hover:text-rojo"
-          aria-label="Borrar ficha"
+          aria-label={tr("Borrar ficha")}
           onKeyDown={sinArrastre}
           onClick={(e) => {
             e.stopPropagation();
@@ -98,8 +99,8 @@ function EditorDeFicha({ inicial, onListo }: { inicial: string; onListo: (texto:
       value={texto}
       maxLength={1000}
       rows={3}
-      aria-label="Texto de la ficha"
-      placeholder="Escribí la tarea"
+      aria-label={tr("Texto de la ficha")}
+      placeholder={tr("Escribí la tarea")}
       onChange={(e) => setTexto(e.target.value)}
       onFocus={(e) => e.currentTarget.setSelectionRange(texto.length, texto.length)}
       onBlur={() => terminar(texto)}
@@ -121,7 +122,7 @@ export function FichaLevantada({ nota, color }: { nota: Nota; color: string }) {
   return (
     <div className="ficha ficha-levantada flex cursor-grabbing flex-col gap-1.5 p-2.5 pt-1.5" style={{ "--marcador": color } as CSSProperties}>
       <span className="iman mx-auto" />
-      <p className="break-words whitespace-pre-wrap">{nota.task || <span className="text-gris italic">Ficha vacía</span>}</p>
+      <p className="break-words whitespace-pre-wrap">{nota.task || <span className="text-gris italic">{tr("Ficha vacía")}</span>}</p>
     </div>
   );
 }

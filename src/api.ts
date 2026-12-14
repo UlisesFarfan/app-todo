@@ -1,6 +1,8 @@
 // Habla con la API (api-todo, en AWS). Toda respuesta es {code, status, message, data};
 // si falla, message es para mostrarle al usuario.
 
+import { tr, type Texto } from "./idioma";
+
 export type Usuario = { _id: string; name: string; email: string; img: string };
 export type Nota = { _id: string; task: string };
 export type Columna = { _id: string; name: string; notes: Nota[] };
@@ -43,12 +45,12 @@ export async function api<T = unknown>(metodo: string, ruta: string, body?: unkn
   try {
     res = await fetch(BASE + ruta, { method: metodo, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    throw new ErrorApi(0, "No hay conexión con el servidor. Revisá tu internet y probá de nuevo.");
+    throw new ErrorApi(0, tr("No hay conexión con el servidor. Revisá tu internet y probá de nuevo."));
   }
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401 && t) window.dispatchEvent(new Event(SESION_VENCIDA));
-    throw new ErrorApi(res.status, json?.message || "Algo salió mal. Probá de nuevo.");
+    throw new ErrorApi(res.status, tr((json?.message || "Algo salió mal. Probá de nuevo.") as Texto));
   }
   return json?.data as T;
 }

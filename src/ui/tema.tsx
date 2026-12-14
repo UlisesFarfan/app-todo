@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { tr } from "../idioma";
 
 // El tema sale del sistema, salvo que se elija con el botón: queda en data-tema de <html>
 // (los colores están en index.css) y en localStorage (index.html lo aplica al abrir).
@@ -36,7 +37,7 @@ function cambiarTema() {
 export function BotonTema() {
   const oscuro = useTemaOscuro();
   return (
-    <button className="boton-icono" onClick={cambiarTema} aria-label={oscuro ? "Usar tema claro" : "Usar tema oscuro"}>
+    <button className="boton-icono" onClick={cambiarTema} aria-label={tr(oscuro ? "Usar tema claro" : "Usar tema oscuro")}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         {oscuro ? (
           <>

@@ -16,6 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { api, type Columna, type Nota, type Tablero } from "../api";
+import { tr } from "../idioma";
 import { ColumnaTablero } from "../tablero/ColumnaTablero";
 import { FichaLevantada } from "../tablero/Ficha";
 import { cambioDeOrden, columnaDeNota, moverNota } from "../tablero/mover";
@@ -26,14 +27,14 @@ import { Lapiz, Mas, Tacho, Volver } from "../ui/iconos";
 type ABorrar = { tipo: "tablero" } | { tipo: "columna"; columna: Columna };
 
 const anuncios = {
-  onDragStart: () => "Levantaste el elemento. Movelo con las flechas.",
-  onDragOver: () => "Moviendo.",
-  onDragEnd: () => "Lo soltaste.",
-  onDragCancel: () => "Cancelaste el movimiento: quedó donde estaba.",
+  onDragStart: () => tr("Levantaste el elemento. Movelo con las flechas."),
+  onDragOver: () => tr("Moviendo."),
+  onDragEnd: () => tr("Lo soltaste."),
+  onDragCancel: () => tr("Cancelaste el movimiento: quedó donde estaba."),
 };
-const instrucciones = {
-  draggable: "Para moverlo, apretá espacio o Enter, usá las flechas y volvé a apretar espacio o Enter para soltarlo. Escape cancela.",
-};
+const instrucciones = () => ({
+  draggable: tr("Para moverlo, apretá espacio o Enter, usá las flechas y volvé a apretar espacio o Enter para soltarlo. Escape cancela."),
+});
 
 export default function TableroPagina() {
   const { id = "" } = useParams();
@@ -87,11 +88,11 @@ export default function TableroPagina() {
           <p role="alert" className="font-bold text-rojo">
             {errorCarga}{" "}
             <Link to="/" className="underline">
-              Volver a tus tableros
+              {tr("Volver a tus tableros")}
             </Link>
           </p>
         ) : (
-          <p className="text-gris">Abriendo el tablero…</p>
+          <p className="text-gris">{tr("Abriendo el tablero…")}</p>
         )}
       </div>
     );
@@ -118,7 +119,7 @@ export default function TableroPagina() {
 
   async function nuevaColumna() {
     try {
-      const c = await api<Columna>("POST", "/api/column", { workspace_id: id, name: "Columna nueva" });
+      const c = await api<Columna>("POST", "/api/column", { workspace_id: id, name: tr("Columna nueva") });
       setColumnas((cols) => [...cols, c]);
       setNueva(c._id);
     } catch (e) {
@@ -219,7 +220,7 @@ export default function TableroPagina() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-1 px-4 pt-2 pb-4 sm:gap-2 sm:px-6">
-        <Link to="/" className="boton-icono" aria-label="Volver a tus tableros">
+        <Link to="/" className="boton-icono" aria-label={tr("Volver a tus tableros")}>
           <Volver />
         </Link>
         {renombrando ? (
@@ -227,7 +228,7 @@ export default function TableroPagina() {
             autoFocus
             defaultValue={tablero.name}
             maxLength={100}
-            aria-label="Nombre del tablero"
+            aria-label={tr("Nombre del tablero")}
             onFocus={(e) => e.currentTarget.select()}
             onBlur={(e) => renombrarTablero(e.currentTarget.value)}
             onKeyDown={(e) => {
@@ -240,22 +241,22 @@ export default function TableroPagina() {
           <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{tablero.name}</h1>
         )}
         {!renombrando && (
-          <button className="boton-icono" aria-label="Renombrar tablero" onClick={() => setRenombrando(true)}>
+          <button className="boton-icono" aria-label={tr("Renombrar tablero")} onClick={() => setRenombrando(true)}>
             <Lapiz />
           </button>
         )}
         <button className="boton-secundario ml-auto shrink-0 px-2.5 py-1.5 text-sm text-rojo sm:px-4" onClick={() => setABorrar({ tipo: "tablero" })}>
-          <Tacho /> <span className="sr-only sm:not-sr-only">Borrar tablero</span>
+          <Tacho /> <span className="sr-only sm:not-sr-only">{tr("Borrar tablero")}</span>
         </button>
       </div>
 
       {aviso && (
         <div role="alert" className="mx-4 mb-4 flex flex-wrap items-center gap-3 rounded-md border border-rojo/40 bg-papel px-4 py-3 sm:mx-6">
           <p className="flex-1">
-            <strong className="text-rojo">No se guardó el último cambio.</strong> {aviso} El tablero volvió a como está guardado.
+            <strong className="text-rojo">{tr("No se guardó el último cambio.")}</strong> {aviso} {tr("El tablero volvió a como está guardado.")}
           </p>
           <button className="boton-secundario py-1 text-sm" onClick={() => setAviso("")}>
-            Entendido
+            {tr("Entendido")}
           </button>
         </div>
       )}
@@ -270,7 +271,7 @@ export default function TableroPagina() {
           setArrastrando(null);
           setColumnas(antesDeArrastrar.current);
         }}
-        accessibility={{ announcements: anuncios, screenReaderInstructions: instrucciones }}
+        accessibility={{ announcements: anuncios, screenReaderInstructions: instrucciones() }}
       >
         {/* sin snap mientras se arrastra: pelea con el scroll automático hacia la columna de al lado */}
         <div
@@ -296,9 +297,9 @@ export default function TableroPagina() {
               className="boton h-14 w-full justify-start rounded-lg border-2 border-dashed border-borde text-gris hover:border-gris hover:text-tinta"
               onClick={nuevaColumna}
             >
-              <Mas /> Agregar columna
+              <Mas /> {tr("Agregar columna")}
             </button>
-            {columnas.length === 0 && <p className="px-1 text-sm text-gris">Empezá con una columna, por ejemplo Pendiente.</p>}
+            {columnas.length === 0 && <p className="px-1 text-sm text-gris">{tr("Empezá con una columna, por ejemplo Pendiente.")}</p>}
           </div>
         </div>
 
@@ -309,8 +310,8 @@ export default function TableroPagina() {
             )}
             {arrastrando?.columna && (
               <div className="ficha ficha-levantada w-[min(20rem,85vw)] border-t-4 px-3 py-2" style={{ borderTopColor: marcador(arrastrando.columna._id) }}>
-                <p className="font-display text-lg font-bold">{arrastrando.columna.name || "Sin nombre"}</p>
-                <p className="text-sm text-gris">{arrastrando.columna.notes.length} fichas</p>
+                <p className="font-display text-lg font-bold">{arrastrando.columna.name || tr("Sin nombre")}</p>
+                <p className="text-sm text-gris">{tr("{0} fichas", arrastrando.columna.notes.length)}</p>
               </div>
             )}
           </DragOverlay>,
@@ -320,13 +321,13 @@ export default function TableroPagina() {
 
       <Confirmar
         abierto={aBorrar !== null}
-        titulo={aBorrar?.tipo === "columna" ? `¿Borrar la columna «${aBorrar.columna.name || "Sin nombre"}»?` : `¿Borrar el tablero «${tablero.name}»?`}
+        titulo={aBorrar?.tipo === "columna" ? tr("¿Borrar la columna «{0}»?", aBorrar.columna.name || tr("Sin nombre")) : tr("¿Borrar el tablero «{0}»?", tablero.name)}
         texto={
           aBorrar?.tipo === "columna"
-            ? `Se borran también sus ${aBorrar.columna.notes.length} fichas. No se puede deshacer.`
-            : "Se borran todas sus columnas y fichas. No se puede deshacer."
+            ? tr("Se borran también sus {0} fichas. No se puede deshacer.", aBorrar.columna.notes.length)
+            : tr("Se borran todas sus columnas y fichas. No se puede deshacer.")
         }
-        accion={aBorrar?.tipo === "columna" ? "Borrar columna" : "Borrar tablero"}
+        accion={tr(aBorrar?.tipo === "columna" ? "Borrar columna" : "Borrar tablero")}
         onConfirmar={() => (aBorrar?.tipo === "columna" ? borrarColumna(aBorrar.columna._id) : borrarTablero())}
         onCerrar={() => setABorrar(null)}
       />

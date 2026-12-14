@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, type TableroResumen } from "../api";
+import { tr } from "../idioma";
 import { marcador } from "../ui/marcador";
 
 // La lista de tableros del usuario, y crear uno nuevo.
@@ -34,22 +35,22 @@ export default function Tableros() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">Tus tableros</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">{tr("Tus tableros")}</h1>
 
       <form onSubmit={crear} className="mt-6 flex flex-col gap-2 sm:flex-row">
         <label htmlFor="nombre-tablero" className="sr-only">
-          Nombre del tablero nuevo
+          {tr("Nombre del tablero nuevo")}
         </label>
         <input
           id="nombre-tablero"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
           maxLength={100}
-          placeholder="Nombre del tablero nuevo, por ejemplo Mudanza"
+          placeholder={tr("Nombre del tablero nuevo, por ejemplo Mudanza")}
           className="ficha min-w-0 flex-1 px-3 py-2"
         />
         <button className="boton-primario" disabled={creando || !nombre.trim()}>
-          Crear tablero
+          {tr("Crear tablero")}
         </button>
       </form>
 
@@ -58,17 +59,17 @@ export default function Tableros() {
           {error}{" "}
           {!tableros && (
             <button className="underline" onClick={cargar}>
-              Probar de nuevo
+              {tr("Probar de nuevo")}
             </button>
           )}
         </p>
       )}
 
-      {tableros === null && !error && <p className="mt-8 text-gris">Buscando tus tableros…</p>}
+      {tableros === null && !error && <p className="mt-8 text-gris">{tr("Buscando tus tableros…")}</p>}
 
       {tableros?.length === 0 && (
         <p className="mt-8 max-w-prose text-gris">
-          Todavía no tenés tableros. Escribí un nombre arriba y creá el primero: después le sumás columnas y fichas.
+          {tr("Todavía no tenés tableros. Escribí un nombre arriba y creá el primero: después le sumás columnas y fichas.")}
         </p>
       )}
 

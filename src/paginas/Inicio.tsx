@@ -1,7 +1,9 @@
 import { useState, type CSSProperties } from "react";
 import { GoogleLogin } from "@react-oauth/google";
+import { tr, type Texto } from "../idioma";
 import { useSesion } from "../sesion";
 import { Logo } from "../ui/Marco";
+import { BotonIdioma } from "../ui/BotonIdioma";
 import { BotonTema, useTemaOscuro } from "../ui/tema";
 
 // La portada, sin sesión: qué es y el botón de Google.
@@ -14,14 +16,17 @@ export default function Inicio() {
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-4 py-3 sm:px-6">
         <Logo />
-        <BotonTema />
+        <div className="flex items-center gap-1.5">
+          <BotonIdioma recargar />
+          <BotonTema />
+        </div>
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[5fr_7fr]">
         <div className="max-w-xl">
-          <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">Tu día, en fichas.</h1>
+          <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">{tr("Tu día, en fichas.")}</h1>
           <p className="mt-5 text-lg text-gris">
-            Armá un tablero por proyecto, sumá las columnas que necesites y arrastrá cada tarea hasta Hecho. Se guarda solo.
+            {tr("Armá un tablero por proyecto, sumá las columnas que necesites y arrastrá cada tarea hasta Hecho. Se guarda solo.")}
           </p>
           <div className="mt-8 min-h-11">
             <GoogleLogin
@@ -32,7 +37,7 @@ export default function Inicio() {
                 setError("");
                 if (r.credential) entrar(r.credential).catch((e: Error) => setError(e.message));
               }}
-              onError={() => setError("Google no respondió. Probá de nuevo.")}
+              onError={() => setError(tr("Google no respondió. Probá de nuevo."))}
               text="continue_with"
               shape="pill"
               size="large"
@@ -49,11 +54,11 @@ export default function Inicio() {
       </main>
 
       <footer className="px-4 py-6 text-sm text-gris sm:px-6">
-        Hecha por{" "}
+        {tr("Hecha por")}{" "}
         <a className="underline hover:text-tinta" href="https://ulises-farfan.vercel.app/" target="_blank" rel="noreferrer">
           Ulises Farfan
         </a>
-        . El código está en{" "}
+        . {tr("El código está en")}{" "}
         <a className="underline hover:text-tinta" href="https://github.com/UlisesFarfan" target="_blank" rel="noreferrer">
           GitHub
         </a>
@@ -63,7 +68,7 @@ export default function Inicio() {
   );
 }
 
-const MUESTRA = [
+const MUESTRA: { nombre: Texto; color: string; fichas: Texto[] }[] = [
   { nombre: "Pendiente", color: "var(--color-azul)", fichas: ["Llamar al dentista"] },
   { nombre: "Haciendo", color: "var(--color-verde)", fichas: ["Terminar el informe", "Ordenar fotos"] },
   { nombre: "Hecho", color: "var(--color-rojo)", fichas: ["Pagar la luz"] },
@@ -77,12 +82,12 @@ function PizarraDeMuestra() {
       {MUESTRA.map((col, i) => (
         <div key={col.nombre} className="flex flex-col gap-2.5 rounded-lg bg-pizarra-hondo p-2.5">
           <p className="border-b-4 pb-1 font-display text-sm font-bold sm:text-base" style={{ borderColor: col.color }}>
-            {col.nombre}
+            {tr(col.nombre)}
           </p>
-          {i === 0 && <FichaDeMuestra texto="Responder los mails" color="var(--color-rojo)" viaja />}
+          {i === 0 && <FichaDeMuestra texto={tr("Responder los mails")} color="var(--color-rojo)" viaja />}
           {i === 2 && <div className="h-18 rounded-md border-2 border-dashed border-borde" />}
           {col.fichas.map((f) => (
-            <FichaDeMuestra key={f} texto={f} color={col.color} />
+            <FichaDeMuestra key={f} texto={tr(f)} color={col.color} />
           ))}
         </div>
       ))}
