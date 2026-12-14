@@ -10,9 +10,34 @@ export const inicioDeSemana = (d: Date) => masDias(d, -((d.getDay() + 6) % 7));
 export const fecha = (d: Date) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 export const hora = (d: Date) => `${dos(d.getHours())}:${dos(d.getMinutes())}`;
 
-// Uno que cruza la medianoche aparece en los dos días.
-export function horariosDelDia(horarios: Horario[], dia: Date) {
-  return horarios.filter((h) => new Date(h.start) < masDias(dia, 1) && new Date(h.end) > dia);
+function empiezaEl(h: Horario, dia: Date) {
+  const primero = new Date(h.start);
+  if (fecha(dia) < fecha(primero)) return false;
+  if (h.repeat === "daily") return true;
+  if (h.repeat === "weekly") return h.days?.includes(dia.getDay()) ?? false;
+  // el 31 se saltea los meses cortos, igual que en Google Calendar
+  if (h.repeat === "monthly") return dia.getDate() === primero.getDate();
+  return fecha(dia) === fecha(primero);
+}
+
+// Los turnos de un día, con las repeticiones. El que cruza la medianoche aparece en los dos días.
+// shortcut: repite en la hora de este navegador; si se usa viajando, calcular en la zona guardada (tz).
+export function turnosDelDia(horarios: Horario[], dia: Date) {
+  return [masDias(dia, -1), dia]
+    .flatMap((d) =>
+      horarios
+        .filter((h) => empiezaEl(h, d))
+        .map((horario) => ({ horario, ...armarHorario(fecha(d), hora(new Date(horario.start)), hora(new Date(horario.end))) })),
+    )
+    .filter((t) => new Date(t.end) > dia)
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+// El primero de los días elegidos (0 es domingo), desde esa fecha: ahí empieza a repetirse.
+export function primerDia(dia: string, dias: number[]) {
+  const desde = new Date(`${dia}T00:00`);
+  for (let i = 0; i < 7; i++) if (dias.includes(masDias(desde, i).getDay())) return fecha(masDias(desde, i));
+  return dia;
 }
 
 // De 22:00 a 06:00 termina al día siguiente.

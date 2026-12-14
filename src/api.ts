@@ -5,8 +5,9 @@ export type Usuario = { _id: string; name: string; email: string; img: string };
 export type Nota = { _id: string; task: string };
 export type Columna = { _id: string; name: string; notes: Nota[] };
 export type TableroResumen = { _id: string; name: string };
-// start y end: instantes en ISO
-export type Horario = { _id: string; title: string; start: string; end: string };
+// start y end: instantes en ISO; si se repite, los de la primera vez. days: los de "weekly", 0 es domingo.
+export type Repite = "" | "daily" | "weekly" | "monthly";
+export type Horario = { _id: string; title: string; start: string; end: string; repeat?: Repite; days?: number[] };
 export type Tablero = TableroResumen & { columns: Columna[] };
 
 const BASE = import.meta.env.VITE_API_ENDPOINT ?? "";

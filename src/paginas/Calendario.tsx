@@ -1,11 +1,28 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { api, urlApi, type Horario } from "../api";
-import { armarHorario, fecha, hora, horariosDelDia, inicioDeSemana, masDias } from "../calendario/semana";
+import { api, urlApi, type Horario, type Repite } from "../api";
+import { armarHorario, fecha, hora, inicioDeSemana, masDias, primerDia, turnosDelDia } from "../calendario/semana";
 import Confirmar from "../ui/Confirmar";
 import { Mas, Siguiente, Volver } from "../ui/iconos";
 
 // token: el del enlace de suscripción; "" si todavía no se creó
 type Datos = { token: string; events: Horario[] };
+const REPITE: [Repite, string][] = [
+  ["", "No se repite"],
+  ["daily", "Todos los días"],
+  ["weekly", "Todas las semanas"],
+  ["monthly", "Todos los meses"],
+];
+// en el orden de la semana; el número es el de getDay()
+const DIAS: [number, string][] = [
+  [1, "lunes"],
+  [2, "martes"],
+  [3, "miércoles"],
+  [4, "jueves"],
+  [5, "viernes"],
+  [6, "sábado"],
+  [0, "domingo"],
+];
+
 type Abierto = { dia: string; horario?: Horario };
 
 // La semana de trabajo con sus horarios, y el enlace para verla en Google Calendar.
@@ -77,11 +94,11 @@ export default function Calendario() {
                     </button>
                   </header>
                   <ul className="flex flex-col gap-2 p-2 empty:hidden">
-                    {horariosDelDia(datos.events, dia).map((h) => (
-                      <li key={h._id}>
+                    {turnosDelDia(datos.events, dia).map(({ horario: h, start, end }) => (
+                      <li key={h._id + start}>
                         <button className="ficha w-full p-2.5 text-left" onClick={() => setAbierto({ dia: fecha(new Date(h.start)), horario: h })}>
                           <span className="block text-sm text-gris tabular-nums">
-                            {hora(new Date(h.start))} a {hora(new Date(h.end))}
+                            {hora(new Date(start))} a {hora(new Date(end))}
                           </span>
                           <span className="block font-bold break-words">{h.title}</span>
                         </button>
@@ -200,6 +217,8 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [repite, setRepite] = useState<Repite>(horario?.repeat ?? "");
+  const [borrando, setBorrando] = useState(false);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
@@ -219,66 +238,118 @@ function Formulario({ dia, horario, onGuardado, onCerrar }: Abierto & { onGuarda
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const campo = (n: string) => String(f.get(n));
+    const dias = f.getAll("dias").map(Number);
+    if (repite === "weekly" && dias.length === 0) return setError("Elegí qué días de la semana se repite.");
+    const empieza = repite === "weekly" ? primerDia(campo("dia"), dias) : campo("dia");
     mandar(horario ? "PATCH" : "POST", "/api/event", {
       _id: horario?._id,
       title: campo("titulo"),
-      ...armarHorario(campo("dia"), campo("desde"), campo("hasta")),
+      ...armarHorario(empieza, campo("desde"), campo("hasta")),
+      repeat: repite,
+      days: dias,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
   }
 
+  const borrar = () => mandar("DELETE", `/api/event/${horario!._id}`);
+
   const input = "mt-1 w-full min-w-0 rounded-md border border-borde bg-papel px-3 py-2";
   return (
-    <dialog
-      ref={ref}
-      onClose={onCerrar}
-      aria-labelledby="horario-titulo"
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-borde bg-papel p-6 text-tinta backdrop:bg-black/50"
-    >
-      <h2 id="horario-titulo" className="text-xl font-bold">
-        {horario ? "Editar horario" : "Horario nuevo"}
-      </h2>
-      <form onSubmit={guardar} className="mt-4 grid grid-cols-2 gap-3">
-        <label className="col-span-2">
-          Título
-          <input name="titulo" required maxLength={200} defaultValue={horario?.title} autoFocus className={input} />
-        </label>
-        <label className="col-span-2">
-          Día
-          <input name="dia" type="date" required defaultValue={dia} className={input} />
-        </label>
-        <label>
-          Desde
-          <input name="desde" type="time" required defaultValue={horario ? hora(new Date(horario.start)) : "09:00"} className={input} />
-        </label>
-        <label>
-          Hasta
-          <input name="hasta" type="time" required defaultValue={horario ? hora(new Date(horario.end)) : "17:00"} className={input} />
-        </label>
-        <p className="col-span-2 text-sm text-gris">Si termina antes de la hora de inicio, se toma como del día siguiente.</p>
-        {error && (
-          <p role="alert" className="col-span-2 font-bold text-rojo">
-            {error}
-          </p>
-        )}
-        <div className="col-span-2 mt-3 flex flex-wrap justify-end gap-3">
-          {horario && (
-            <button
-              type="button"
-              className="boton-secundario mr-auto text-rojo"
-              disabled={guardando}
-              onClick={() => mandar("DELETE", `/api/event/${horario._id}`)}
-            >
-              Borrar
-            </button>
+    <>
+      <dialog
+        ref={ref}
+        onClose={onCerrar}
+        aria-labelledby="horario-titulo"
+        className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-borde bg-papel p-6 text-tinta backdrop:bg-black/50"
+      >
+        <h2 id="horario-titulo" className="text-xl font-bold">
+          {horario ? "Editar horario" : "Horario nuevo"}
+        </h2>
+        <form onSubmit={guardar} className="mt-4 grid grid-cols-2 gap-3">
+          <label className="col-span-2">
+            Título
+            <input name="titulo" required maxLength={200} defaultValue={horario?.title} autoFocus className={input} />
+          </label>
+          <label className="col-span-2">
+            {repite ? "Empieza el" : "Día"}
+            <input name="dia" type="date" required defaultValue={dia} className={input} />
+          </label>
+          <label>
+            Desde
+            <input name="desde" type="time" required defaultValue={horario ? hora(new Date(horario.start)) : "09:00"} className={input} />
+          </label>
+          <label>
+            Hasta
+            <input name="hasta" type="time" required defaultValue={horario ? hora(new Date(horario.end)) : "17:00"} className={input} />
+          </label>
+          <p className="col-span-2 text-sm text-gris">Si termina antes de la hora de inicio, se toma como del día siguiente.</p>
+          <label className="col-span-2">
+            Se repite
+            <select value={repite} onChange={(e) => setRepite(e.target.value as Repite)} className={input}>
+              {REPITE.map(([valor, texto]) => (
+                <option key={valor} value={valor}>
+                  {texto}
+                </option>
+              ))}
+            </select>
+          </label>
+          {repite === "weekly" && (
+            <fieldset className="col-span-2">
+              <legend>Qué días</legend>
+              <div className="mt-1 grid grid-cols-7 gap-1">
+                {DIAS.map(([n, nombre]) => (
+                  <label
+                    key={n}
+                    className="cursor-pointer rounded-md border border-borde py-2 text-center font-bold select-none has-checked:border-accion has-checked:bg-accion has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-azul"
+                  >
+                    <input
+                      type="checkbox"
+                      name="dias"
+                      value={n}
+                      aria-label={nombre}
+                      defaultChecked={(horario?.days ?? [new Date(`${dia}T00:00`).getDay()]).includes(n)}
+                      className="sr-only"
+                    />
+                    <span aria-hidden="true">{nombre.slice(0, 2)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           )}
-          <button type="button" className="boton-secundario" onClick={onCerrar}>
-            Cancelar
-          </button>
-          <button className="boton-primario" disabled={guardando}>
-            Guardar
-          </button>
-        </div>
-      </form>
-    </dialog>
+          {horario?.repeat && <p className="col-span-2 text-sm text-gris">Los cambios valen para todas las repeticiones, también las pasadas.</p>}
+          {error && (
+            <p role="alert" className="col-span-2 font-bold text-rojo">
+              {error}
+            </p>
+          )}
+          <div className="col-span-2 mt-3 flex flex-wrap justify-end gap-3">
+            {horario && (
+              <button
+                type="button"
+                className="boton-secundario mr-auto text-rojo"
+                disabled={guardando}
+                onClick={() => (horario.repeat ? setBorrando(true) : borrar())}
+              >
+                Borrar
+              </button>
+            )}
+            <button type="button" className="boton-secundario" onClick={onCerrar}>
+              Cancelar
+            </button>
+            <button className="boton-primario" disabled={guardando}>
+              Guardar
+            </button>
+          </div>
+        </form>
+      </dialog>
+      <Confirmar
+        abierto={borrando}
+        titulo={`¿Borrar «${horario?.title}»?`}
+        texto="Se borran todas sus repeticiones, también las pasadas. No se puede deshacer."
+        accion="Borrar todas"
+        onConfirmar={borrar}
+        onCerrar={() => setBorrando(false)}
+      />
+    </>
   );
 }
