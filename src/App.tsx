@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import { useSesion } from "./sesion";
+import Calendario from "./paginas/Calendario";
 import Inicio from "./paginas/Inicio";
 import Tableros from "./paginas/Tableros";
 import TableroPagina from "./paginas/TableroPagina";
@@ -15,6 +16,7 @@ export default function App() {
       <Route element={<Marco />}>
         <Route index element={<Tableros />} />
         <Route path="t/:id" element={<TableroPagina />} />
+        <Route path="calendario" element={<Calendario />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

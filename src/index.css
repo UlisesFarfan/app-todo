@@ -100,6 +100,13 @@
   box-shadow: 0 1px 0 var(--color-borde);
 }
 
+/* Lo que se arrastra: mantener apretado en el celular no selecciona texto ni abre el menú. */
+@utility sin-seleccion {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* Despegada del pizarrón mientras se arrastra. */
 @utility ficha-levantada {
   rotate: -2.5deg;

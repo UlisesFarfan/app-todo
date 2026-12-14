@@ -39,7 +39,7 @@ export function ColumnaTablero({ columna, nueva, notaNueva, onRenombrar, onBorra
         {...attributes}
         {...listeners}
         aria-label={`Mover columna ${nombre}`}
-        className="flex cursor-grab items-center gap-1 rounded-t-lg border-b-4 py-2 pr-1.5 pl-3 active:cursor-grabbing"
+        className="sin-seleccion flex cursor-grab items-center gap-1 rounded-t-lg border-b-4 py-2 pr-1.5 pl-3 active:cursor-grabbing"
         style={{ borderColor: color }}
       >
         {editando ? (

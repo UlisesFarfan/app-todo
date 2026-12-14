@@ -50,13 +50,14 @@ export function Ficha({ nota, columnaId, nueva, onGuardar, onBorrar }: Props) {
       {...listeners}
       aria-label={`Ficha: ${nota.task || "vacía"}`}
       onClick={() => setEditando(true)}
-      className={`ficha group relative flex cursor-grab flex-col gap-1.5 p-2.5 pt-1.5 active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
+      className={`ficha sin-seleccion group relative flex cursor-grab flex-col gap-1.5 p-2.5 pt-1.5 active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
     >
       <span className="iman mx-auto" />
-      <p className="pr-1 break-words whitespace-pre-wrap">{nota.task || <span className="text-gris italic">Ficha vacía</span>}</p>
+      <p className="pr-1 break-words [@media(hover:none)]:pr-7 whitespace-pre-wrap">{nota.task || <span className="text-gris italic">Ficha vacía</span>}</p>
       <div className="absolute top-0.5 right-0.5 flex rounded-md bg-papel opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
         <button
-          className="boton-icono size-8"
+          // en pantallas táctiles se edita tocando la ficha
+          className="boton-icono size-8 [@media(hover:none)]:hidden"
           aria-label="Editar ficha"
           onKeyDown={sinArrastre}
           onClick={(e) => {

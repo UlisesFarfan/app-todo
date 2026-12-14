@@ -218,7 +218,7 @@ export default function TableroPagina() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 px-4 pt-2 pb-4 sm:px-6">
+      <div className="flex items-center gap-1 px-4 pt-2 pb-4 sm:gap-2 sm:px-6">
         <Link to="/" className="boton-icono" aria-label="Volver a tus tableros">
           <Volver />
         </Link>
@@ -234,18 +234,18 @@ export default function TableroPagina() {
               if (e.key === "Enter") e.currentTarget.blur();
               if (e.key === "Escape") setRenombrando(false);
             }}
-            className="min-w-0 flex-1 rounded-md border border-borde bg-papel px-2 py-1 font-display text-3xl font-extrabold sm:flex-none"
+            className="min-w-0 flex-1 rounded-md border border-borde bg-papel px-2 py-1 font-display text-2xl font-extrabold sm:flex-none sm:text-3xl"
           />
         ) : (
-          <h1 className="min-w-0 truncate text-3xl font-extrabold tracking-tight">{tablero.name}</h1>
+          <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{tablero.name}</h1>
         )}
         {!renombrando && (
           <button className="boton-icono" aria-label="Renombrar tablero" onClick={() => setRenombrando(true)}>
             <Lapiz />
           </button>
         )}
-        <button className="boton-secundario ml-auto py-1.5 text-sm text-rojo" onClick={() => setABorrar({ tipo: "tablero" })}>
-          <Tacho /> Borrar tablero
+        <button className="boton-secundario ml-auto shrink-0 px-2.5 py-1.5 text-sm text-rojo sm:px-4" onClick={() => setABorrar({ tipo: "tablero" })}>
+          <Tacho /> <span className="sr-only sm:not-sr-only">Borrar tablero</span>
         </button>
       </div>
 
@@ -272,7 +272,10 @@ export default function TableroPagina() {
         }}
         accessibility={{ announcements: anuncios, screenReaderInstructions: instrucciones }}
       >
-        <div className="flex min-h-0 flex-1 snap-x scroll-px-4 items-start gap-4 overflow-x-auto px-4 pb-6 sm:scroll-px-6 sm:px-6">
+        {/* sin snap mientras se arrastra: pelea con el scroll automático hacia la columna de al lado */}
+        <div
+          className={`flex min-h-0 flex-1 scroll-px-4 items-start gap-4 overflow-x-auto px-4 pb-6 sm:scroll-px-6 sm:px-6 ${arrastrando ? "" : "snap-x"}`}
+        >
           <SortableContext items={columnas.map((c) => c._id)} strategy={horizontalListSortingStrategy}>
             {columnas.map((c) => (
               <ColumnaTablero

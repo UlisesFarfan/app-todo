@@ -16,10 +16,22 @@ npm run dev                  # http://localhost:5173
 En Google Cloud, el ID de cliente OAuth tiene que tener `http://localhost:5173` y el dominio de
 Vercel en "Orígenes autorizados de JavaScript". La API usa el mismo client ID (`GOOGLE_CLIENT_ID`).
 
+## Calendario
+
+`/calendario` muestra y edita el calendario principal de Google del usuario, directo desde el
+navegador (`src/calendario/google.ts`): los horarios no se guardan en la API. El permiso dura una
+hora y queda en `sessionStorage`; al vencer hay que volver a conectar.
+
+En el mismo proyecto de Google Cloud, la primera vez:
+
+1. Habilitar **Google Calendar API** (APIs y servicios > Biblioteca).
+2. Agregar el permiso `https://www.googleapis.com/auth/calendar.events.owned` en la pantalla de
+   consentimiento (Acceso a los datos). Con la app "En prueba" solo entran los usuarios de prueba.
+
 ## Tests y build
 
 ```sh
-npm test        # la lógica de mover fichas (src/tablero/mover.ts)
+npm test        # mover fichas (src/tablero) y las fechas del calendario (src/calendario)
 npm run build   # tipos + build de producción en dist/
 ```
 

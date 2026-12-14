@@ -34,3 +34,15 @@ export const Volver = () => (
     <path d="M15 18l-6-6 6-6" />
   </svg>
 );
+
+export const Siguiente = () => (
+  <svg {...base}>
+    <path d="M9 18l6-6-6-6" />
+  </svg>
+);
+
+export const Almanaque = () => (
+  <svg {...base}>
+    <path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5" />
+  </svg>
+);
