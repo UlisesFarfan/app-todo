@@ -18,15 +18,9 @@ Vercel en "Orígenes autorizados de JavaScript". La API usa el mismo client ID (
 
 ## Calendario
 
-`/calendario` muestra y edita el calendario principal de Google del usuario, directo desde el
-navegador (`src/calendario/google.ts`): los horarios no se guardan en la API. El permiso dura una
-hora y queda en `sessionStorage`; al vencer hay que volver a conectar.
-
-En el mismo proyecto de Google Cloud, la primera vez:
-
-1. Habilitar **Google Calendar API** (APIs y servicios > Biblioteca).
-2. Agregar el permiso `https://www.googleapis.com/auth/calendar.events.owned` en la pantalla de
-   consentimiento (Acceso a los datos). Con la app "En prueba" solo entran los usuarios de prueba.
+`/calendario` es la semana de trabajo con sus horarios, guardados en la API. Da un enlace de
+suscripción (iCal) para verla en Google Calendar: es solo de ida, y Google lo vuelve a leer cada
+varias horas. Con la API en `localhost` Google no llega al enlace.
 
 ## Tests y build
 

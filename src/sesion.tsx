@@ -1,7 +1,6 @@
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { googleLogout } from "@react-oauth/google";
 import { api, token, SESION_VENCIDA, type Usuario } from "./api";
-import { permiso } from "./calendario/google";
 
 type Sesion = {
   usuario: Usuario | null;
@@ -29,7 +28,6 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const vencida = () => {
       token.borrar();
-      permiso.borrar();
       setUsuario(null);
     };
     window.addEventListener(SESION_VENCIDA, vencida);
@@ -46,7 +44,6 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     // si la API no responde igual se sale de este navegador; la sesión vence sola
     await api("POST", "/api/authentication/logout").catch(() => {});
     token.borrar();
-    permiso.borrar();
     googleLogout();
     setUsuario(null);
   }

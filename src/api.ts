@@ -5,10 +5,15 @@ export type Usuario = { _id: string; name: string; email: string; img: string };
 export type Nota = { _id: string; task: string };
 export type Columna = { _id: string; name: string; notes: Nota[] };
 export type TableroResumen = { _id: string; name: string };
+// start y end: instantes en ISO
+export type Horario = { _id: string; title: string; start: string; end: string };
 export type Tablero = TableroResumen & { columns: Columna[] };
 
 const BASE = import.meta.env.VITE_API_ENDPOINT ?? "";
 const CLAVE = "access_token";
+
+// La dirección completa, para abrir algo de la API desde afuera del front.
+export const urlApi = (ruta: string) => new URL(ruta, BASE || location.origin).href;
 
 export const token = {
   leer: () => localStorage.getItem(CLAVE),
